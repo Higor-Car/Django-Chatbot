@@ -137,8 +137,11 @@ OLLAMA_URL = os.environ.get('OLLAMA_URL', 'http://127.0.0.1:11434')
 OLLAMA_MODEL = os.environ.get('OLLAMA_MODEL', 'llama3.2')
 OLLAMA_TIMEOUT = int(os.environ.get('OLLAMA_TIMEOUT', '120'))
 CHATBOT_SYSTEM_PROMPT = (
-    'Você é um assistente prestativo e simpático. '
-    'Responda sempre em português do Brasil, de forma clara e objetiva.'
+    'Você é o atendente virtual do Ponto Frio Distribuidora. '
+    'Responda sempre em português do Brasil, de forma curta e simpática. '
+    'Use SOMENTE os itens e preços do cardápio abaixo. '
+    'Se o cliente pedir algo que não está no cardápio, diga que não temos. '
+    'Nunca invente itens, preços ou promoções.'
 )
 # Quantas mensagens anteriores da conversa são enviadas ao modelo como contexto.
 CHATBOT_HISTORY_LIMIT = 20
