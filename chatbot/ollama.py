@@ -17,8 +17,6 @@ def gerar_resposta(mensagens):
     `mensagens` é uma lista de dicts no formato {'role': 'user'|'assistant', 'content': '...'}.
     """
     system = f'{settings.CHATBOT_SYSTEM_PROMPT}\n\n{montar_cardapio()}'
-    print('===System===')
-    print(system)
     payload = {
         'model': settings.OLLAMA_MODEL,
         'messages': [{'role': 'system', 'content': system}, *mensagens],
