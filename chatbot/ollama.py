@@ -3,7 +3,7 @@
 import json
 import urllib.error
 import urllib.request
-
+from .cardapio import montar_cardapio
 from django.conf import settings
 
 
@@ -16,9 +16,12 @@ def gerar_resposta(mensagens):
 
     `mensagens` é uma lista de dicts no formato {'role': 'user'|'assistant', 'content': '...'}.
     """
+    system = f'{settings.CHATBOT_SYSTEM_PROMPT}\n\n{montar_cardapio()}'
+    print('===System===')
+    print(system)
     payload = {
         'model': settings.OLLAMA_MODEL,
-        'messages': [{'role': 'system', 'content': settings.CHATBOT_SYSTEM_PROMPT}, *mensagens],
+        'messages': [{'role': 'system', 'content': system}, *mensagens],
         'stream': False,
     }
     requisicao = urllib.request.Request(
