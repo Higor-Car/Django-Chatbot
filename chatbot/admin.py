@@ -1,5 +1,5 @@
 from django.contrib import admin
-
+from .models import Produto
 from .models import Conversa, Mensagem
 
 
@@ -21,3 +21,9 @@ class MensagemAdmin(admin.ModelAdmin):
     list_display = ['conversa', 'papel', 'conteudo', 'criada_em']
     list_filter = ['papel']
     search_fields = ['conteudo']
+
+@admin.register(Produto)
+class ProdutoAdmin(admin.ModelAdmin):
+    list_display = ('nome', 'categoria', 'preco', 'disponivel')
+    list_filter = ('categoria', 'disponivel')
+    list_editable = ('preco', 'disponivel')
