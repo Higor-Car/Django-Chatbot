@@ -1,6 +1,5 @@
 from django.contrib import admin
-from .models import Produto
-from .models import Conversa, Mensagem
+from .models import Conversa, ItemPedido, Mensagem, Pedido, Produto
 
 
 class MensagemInline(admin.TabularInline):
@@ -27,3 +26,15 @@ class ProdutoAdmin(admin.ModelAdmin):
     list_display = ('nome', 'categoria', 'preco', 'disponivel')
     list_filter = ('categoria', 'disponivel')
     list_editable = ('preco', 'disponivel')
+
+
+class ItemPedidoInline(admin.TabularInline):
+    model = ItemPedido
+    extra = 0
+
+
+@admin.register(Pedido)
+class PedidoAdmin(admin.ModelAdmin):
+    list_display = ('id', 'status', 'tipo', 'nome_cliente', 'confirmado_em')
+    list_filter = ('status', 'tipo')
+    inlines = [ItemPedidoInline]
