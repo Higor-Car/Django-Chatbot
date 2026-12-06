@@ -5,7 +5,11 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from .models import Conversa, Mensagem
-from .ollama import OllamaError, gerar_resposta
+from .ollama import OllamaError, extrair_pedido, gerar_fala
+from .pedido import (
+    PedidoIncompleto, aplicar_estado, confirmar, descrever_rascunho,
+    formatar_reais, instrucao_conversa, obter_rascunho, resumo,
+)
 
 TAMANHO_MAXIMO_MENSAGEM = 4000
 
@@ -66,10 +70,20 @@ def enviar_mensagem(request, conversa_id):
     historico = [{'role': m.papel, 'content': m.conteudo} for m in reversed(anteriores)]
     historico.append({'role': 'user', 'content': texto})
 
+    # Tudo que o CLIENTE escreveu na conversa: a prova de que ele disse o que o modelo anotou.
+    falas_cliente = '\n'.join(
+        [*conversa.mensagens.filter(papel=Mensagem.Papel.USUARIO).values_list('conteudo', flat=True), texto]
+    )
+    rascunho = obter_rascunho(conversa)
+
     try:
-        resposta = gerar_resposta(historico)
+        # Chamada 1: o modelo só EXTRAI os dados do pedido; o código valida e grava no rascunho.
+        dados = extrair_pedido(historico, descrever_rascunho(rascunho))
+        aplicar_estado(rascunho, dados, falas_cliente)
+        # Chamada 2: o modelo só ESCREVE a fala; o próximo passo quem decide é o código.
+        resposta = gerar_fala(historico, proximo_passo=instrucao_conversa(rascunho))
     except OllamaError as erro:
-        # Nada é salvo: o usuário pode simplesmente reenviar a mesma mensagem.
+        # As mensagens não são salvas: o usuário pode simplesmente reenviar a mesma mensagem.
         return JsonResponse({'erro': str(erro)}, status=503)
 
     with transaction.atomic():
@@ -79,4 +93,23 @@ def enviar_mensagem(request, conversa_id):
             conversa.titulo = texto[:50] + ('…' if len(texto) > 50 else '')
         conversa.save()  # atualiza `atualizada_em` para a conversa subir na lista
 
-    return JsonResponse({'resposta': resposta, 'titulo': conversa.titulo})
+    return JsonResponse({'resposta': resposta, 'titulo': conversa.titulo, 'pedido': resumo(rascunho)})
+
+
+@require_POST
+def confirmar_pedido(request, conversa_id):
+    """Confirmar é uma ação do SISTEMA, disparada pelo botão do cliente: o modelo nunca confirma."""
+    conversa = get_object_or_404(Conversa, pk=conversa_id)
+    rascunho = obter_rascunho(conversa)
+    try:
+        confirmar(rascunho)  # reconfere tudo no servidor; sem chamar o Ollama
+    except PedidoIncompleto as erro:
+        return JsonResponse(
+            {'erro': f'Seu pedido ainda não está completo: {", ".join(erro.faltando)}.'},
+            status=400,
+        )
+
+    total = formatar_reais(rascunho.total)
+    resposta = f'Pedido #{rascunho.pk} confirmado! Total: {total}. Já avisamos o Ponto Frio.'
+    Mensagem.objects.create(conversa=conversa, papel=Mensagem.Papel.ASSISTENTE, conteudo=resposta)
+    return JsonResponse({'resposta': resposta, 'numero': rascunho.pk, 'total': total})

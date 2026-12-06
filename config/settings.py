@@ -136,12 +136,26 @@ MAILERS = {
 OLLAMA_URL = os.environ.get('OLLAMA_URL', 'http://127.0.0.1:11434')
 OLLAMA_MODEL = os.environ.get('OLLAMA_MODEL', 'llama3.2')
 OLLAMA_TIMEOUT = int(os.environ.get('OLLAMA_TIMEOUT', '120'))
+# Prompt da CONVERSA (chamada 2): só escreve a fala. Quem anota o pedido é o código.
 CHATBOT_SYSTEM_PROMPT = (
     'Você é o atendente virtual do Ponto Frio Distribuidora. '
-    'Responda sempre em português do Brasil, de forma curta e simpática. '
-    'Use SOMENTE os itens e preços do cardápio abaixo. '
+    'Responda sempre em português do Brasil, de forma curta e simpática, em no máximo 2 frases. '
+    'Use SOMENTE os itens do cardápio abaixo e nunca invente itens, preços ou promoções. '
     'Se o cliente pedir algo que não está no cardápio, diga que não temos. '
-    'Nunca invente itens, preços ou promoções.'
+    'Você não anota nem confirma pedidos: o sistema anota sozinho e mostra o resumo e o total na tela. '
+    'Nunca diga o total nem repita preços do pedido. '
+    'Nunca escreva listas, códigos nem números de produto. '
+    'Siga sempre a linha "PRÓXIMO PASSO" que aparece abaixo do cardápio.'
+)
+# Prompt da EXTRAÇÃO (chamada 1): só devolve os dados do pedido em JSON.
+CHATBOT_EXTRACAO_PROMPT = (
+    'Você lê a conversa de um cliente com um comércio e extrai os dados do pedido. '
+    'Responda SOMENTE com o JSON pedido. '
+    'itens: o pedido COMPLETO do cliente até agora, incluindo os itens do PEDIDO ATUAL que ele não cancelou. '
+    'Em "produto" escreva o nome do item como está no cardápio e em "quantidade" o número pedido. '
+    'Só inclua itens que o cliente pediu de verdade. '
+    'nome_cliente, telefone, tipo ("entrega" ou "retirada"), endereco, pagamento ("dinheiro", "pix" ou "cartao") '
+    'e observacao: preencha SOMENTE o que o cliente disse; se ele não disse, deixe "" (vazio). Nunca invente.'
 )
 # Quantas mensagens anteriores da conversa são enviadas ao modelo como contexto.
 CHATBOT_HISTORY_LIMIT = 20
