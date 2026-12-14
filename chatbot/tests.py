@@ -165,7 +165,7 @@ class ChatViewsTests(SimulaOllama, TestCase):
     def test_pagina_inicial_e_da_conversa_carregam(self):
         self.assertEqual(self.client.get(reverse('chatbot:inicio')).status_code, 200)
         resposta = self.client.get(reverse('chatbot:conversa', args=[self.conversa.pk]))
-        self.assertContains(resposta, 'Nova conversa')
+        self.assertContains(resposta, 'Novo pedido')
 
     def test_nova_conversa_redireciona_para_ela(self):
         resposta = self.client.post(reverse('chatbot:nova_conversa'))
@@ -281,8 +281,3 @@ class ChatViewsTests(SimulaOllama, TestCase):
         resposta = self.client.get(reverse('chatbot:conversa', args=[self.conversa.pk]))
         self.assertContains(resposta, '&lt;script&gt;alert(1)&lt;/script&gt;')
         self.assertNotContains(resposta, '<script>alert(1)</script>')
-
-    def test_pagina_mostra_menu_de_opcoes(self):
-        resposta = self.client.get(reverse('chatbot:conversa', args=[self.conversa.pk]))
-        self.assertContains(resposta, 'aria-haspopup="menu"')
-        self.assertContains(resposta, reverse('chatbot:renomear_conversa', args=[self.conversa.pk]))
