@@ -5,21 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if conversa %}{{ conversa.titulo }} · {% endif %}Chatbot</title>
   <style>
+    /* Cores do Ponto Frio: madeira escura, amarelo-dourado, vermelho e creme */
     :root {
-      --fundo: #f6f6f3; --painel: #ffffff; --borda: #e3e2dc; --texto: #1f1f1c;
-      --suave: #6b6a63; --destaque: #2f6f5e; --destaque-texto: #ffffff;
-      --balao-user: #2f6f5e; --balao-bot: #ffffff; --erro: #b3261e; --erro-texto: #ffffff;
-      --hover: #efeee9; --sombra: 0 8px 28px rgba(0, 0, 0, .14); --codigo-fundo: #f4f3ef;
-      --brilho-1: #2f6f5e; --brilho-2: #c0842d; --brilho-3: #5b6fd1;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --fundo: #161615; --painel: #1f1f1d; --borda: #33332f; --texto: #ecebe6;
-        --suave: #9a998f; --destaque: #4fa58c; --destaque-texto: #0f1412;
-        --balao-user: #2c5b4e; --balao-bot: #262624; --erro: #f2867d; --erro-texto: #2a0d0a;
-        --hover: #2a2a27; --sombra: 0 8px 28px rgba(0, 0, 0, .5); --codigo-fundo: #191917;
-        --brilho-1: #5cc2a3; --brilho-2: #e3a94f; --brilho-3: #8c9cf0;
-      }
+      color-scheme: dark;
+      --fundo: #160e08; --painel: #0e0906; --borda: #3d2a17; --texto: #f8f0e3;
+      --suave: #bda88b; --destaque: #f5a81c; --destaque-texto: #1a0f05;
+      --balao-user: #b3241c; --balao-bot: #25180e; --erro: #ff8a7a; --erro-texto: #2a0d0a;
+      --hover: #2b1c0f; --sombra: 0 8px 28px rgba(0, 0, 0, .55); --codigo-fundo: #1d130b;
+      --brilho-1: #f5a81c; --brilho-2: #d9362b; --brilho-3: #ffd978;
     }
     * { box-sizing: border-box; }
     body {
@@ -209,6 +202,23 @@
       .frase { color: var(--destaque); background: none; }
     }
 
+    /* ---------- Cartão de resumo do pedido ---------- */
+    .resumo-pedido {
+      margin: 0 24px 12px; padding: 14px 16px; border: 1px solid var(--destaque); border-radius: 12px;
+      background: var(--painel); max-height: 45vh; overflow-y: auto; animation: surgir .2s ease-out;
+    }
+    .resumo-pedido[hidden] { display: none; }
+    .resumo-pedido h3 { margin: 0 0 8px; font-size: 15px; }
+    .resumo-pedido ul { list-style: none; margin: 0; padding: 0; }
+    .resumo-pedido li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+    .resumo-pedido li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .resumo-dados { margin: 8px 0 0; padding-top: 8px; border-top: 1px dashed var(--borda); font-size: 13.5px; color: var(--suave); }
+    .resumo-dados div { overflow-wrap: anywhere; }
+    .resumo-total { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--borda); font-size: 16px; }
+    .resumo-falta { margin: 8px 0 0; font-size: 13.5px; color: var(--suave); }
+    .resumo-falta:empty { display: none; }
+    .resumo-pedido .botao { margin-top: 10px; }
+
     /* ---------- Caixa de envio ---------- */
     form.envio { display: flex; gap: 10px; padding: 16px 24px 20px; border-top: 1px solid var(--borda); background: var(--painel); }
     form.envio textarea {
@@ -225,6 +235,38 @@
       background: none; cursor: pointer; place-items: center; color: var(--texto);
     }
     .abrir-lateral:hover { background: var(--hover); }
+    /* ---------- Papelzinho do pedido ---------- */
+    .resumo-pedido {
+      --suave: #6b6450; --borda: #cfc5a3;
+      background: #fdf6d8; color: #2e2a1f; border: 0; border-radius: 3px; padding: 24px 18px 18px;
+      font-family: ui-monospace, "Cascadia Mono", "Courier New", monospace; font-size: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
+    }
+    .resumo-pedido::before { /* fita adesiva no topo */
+      content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 84px; height: 14px; background: rgba(190, 170, 110, .4);
+    }
+    .resumo-pedido { position: relative; }
+    .resumo-pedido h3 { text-align: center; text-transform: uppercase; letter-spacing: .08em;
+      padding-bottom: 8px; border-bottom: 1px dashed var(--borda); }
+
+    /* Tela larga: o papel fica ao lado da conversa */
+    @media (min-width: 1000px) {
+      main { position: relative; }
+      .resumo-pedido {
+        position: absolute; top: 76px; right: 24px; width: 280px; margin: 0;
+        max-height: calc(100% - 180px); rotate: -0.6deg;
+      }
+      main:has(.resumo-pedido:not([hidden])) #mensagens { padding-right: 330px; }
+    }
+
+    /* ---------- Detalhes da marca ---------- */
+    .topo { border-bottom: 2px solid var(--destaque); }
+    .topo h2 { color: var(--destaque); }
+    #mensagens { background: radial-gradient(ellipse at top, rgba(245, 168, 28, .09), transparent 65%); }
+    .resumo-pedido h3 { color: #b3241c; }
+    .resumo-pedido .botao { background: #b3241c; color: #fff; }
+
     .veu { display: none; }
 
     @media (max-width: 700px) {
@@ -243,6 +285,7 @@
       .topo { padding: 10px 16px; }
       #mensagens { padding: 16px; }
       form.envio { padding: 12px 16px 14px; }
+      .resumo-pedido { margin: 0 16px 10px; }
       .msg { max-width: 92%; }
     }
     @media (prefers-reduced-motion: reduce) { aside, .veu { transition: none; } }
@@ -327,6 +370,17 @@
           </div>
         {% endfor %}
       </div>
+
+      {{ resumo_pedido|json_script:"dados-pedido" }}
+      <section class="resumo-pedido" id="resumo-pedido" aria-label="Resumo do pedido" aria-live="polite" hidden>
+        <h3>Seu pedido</h3>
+        <ul id="resumo-itens"></ul>
+        <div class="resumo-dados" id="resumo-dados"></div>
+        <div class="resumo-total"><span>Total</span><strong id="resumo-total"></strong></div>
+        <p class="resumo-falta" id="resumo-falta"></p>
+        <button type="button" class="botao" id="confirmar-pedido"
+                data-url="{% url 'chatbot:confirmar_pedido' conversa.pk %}" disabled>Confirmar pedido</button>
+      </section>
 
       <form class="envio" id="form-envio" method="post" action="{% url 'chatbot:enviar_mensagem' conversa.pk %}">
         {% csrf_token %}
@@ -600,6 +654,7 @@
           if (!resp.ok) throw new Error(json.erro || 'Erro inesperado no servidor.');
           espera.parar();
           adicionar(json.resposta, 'assistant');
+          mostrarResumo(json.pedido);
           const item = lista.querySelector(`.item[data-id="${CONVERSA_ATUAL}"]`);
           if (item) aplicarTitulo(item, json.titulo);
         } catch (erro) {
@@ -614,6 +669,61 @@
         }
       });
 
+      /* ---------- Cartão de resumo do pedido ---------- */
+      const cartao = document.getElementById('resumo-pedido');
+      const botaoPedido = document.getElementById('confirmar-pedido');
+      const TIPOS = { entrega: 'Entrega', retirada: 'Retirada' };
+      const PAGAMENTOS = { dinheiro: 'Dinheiro', pix: 'Pix', cartao: 'Cartão' };
+
+      function linha(rotulo, valor) {
+        const div = document.createElement('div');
+        div.textContent = `${rotulo}: ${valor}`;
+        return div;
+      }
+
+      // Tudo aqui entra por textContent (nunca innerHTML): nome, endereço e observação vêm do cliente.
+      function mostrarResumo(pedido) {
+        if (!pedido || !pedido.itens.length) { cartao.hidden = true; return; }
+
+        document.getElementById('resumo-itens').replaceChildren(...pedido.itens.map((i) => {
+          const li = document.createElement('li');
+          const nome = document.createElement('span');
+          nome.textContent = `${i.quantidade}× ${i.nome}`;
+          const subtotal = document.createElement('span');
+          subtotal.textContent = i.subtotal;
+          li.append(nome, subtotal);
+          return li;
+        }));
+
+        const dados = [];
+        if (pedido.nome_cliente) dados.push(linha('Nome', pedido.nome_cliente));
+        if (pedido.telefone) dados.push(linha('Telefone', pedido.telefone));
+        if (pedido.tipo) dados.push(linha('Recebimento', TIPOS[pedido.tipo] || pedido.tipo));
+        if (pedido.endereco) dados.push(linha('Endereço', pedido.endereco));
+        if (pedido.pagamento) dados.push(linha('Pagamento', PAGAMENTOS[pedido.pagamento] || pedido.pagamento));
+        if (pedido.observacao) dados.push(linha('Observação', pedido.observacao));
+        document.getElementById('resumo-dados').replaceChildren(...dados);
+
+        document.getElementById('resumo-total').textContent = pedido.total;
+        document.getElementById('resumo-falta').textContent =
+          pedido.completo ? '' : 'Falta: ' + pedido.faltando.join(', ') + '.';
+        botaoPedido.disabled = !pedido.completo;  // o servidor reconfere tudo ao confirmar, de qualquer forma
+        cartao.hidden = false;
+      }
+
+      botaoPedido.addEventListener('click', async () => {
+        botaoPedido.disabled = true;  // evita duplo clique
+        try {
+          const json = await postar(botaoPedido.dataset.url);
+          cartao.hidden = true;
+          adicionar(json.resposta, 'assistant');
+        } catch (erro) {
+          adicionar(erro.message, 'erro');
+          botaoPedido.disabled = false;
+        }
+      });
+
+      mostrarResumo(JSON.parse(document.getElementById('dados-pedido').textContent));
       mensagens.scrollTop = mensagens.scrollHeight;
     }
 
