@@ -205,13 +205,51 @@
       .resumo-pedido { margin: 0 16px 10px; }
       .msg { max-width: 92%; }
     }
+    /* ---------- Logo ---------- */
+    .marca { height: 58px; width: auto; flex: none; margin: -8px 4px -8px 0; }
+    .marca-grande { width: min(340px, 80%); height: auto; animation: chegar .6s cubic-bezier(.2, 1.4, .4, 1) both, flutuar 4s .6s ease-in-out infinite; }
+
+    /* ---------- Barra de rolagem ---------- */
+    #mensagens, .resumo-pedido, #campo { scrollbar-width: thin; scrollbar-color: var(--destaque) transparent; }
+    @supports selector(::-webkit-scrollbar) {
+      #mensagens, .resumo-pedido, #campo { scrollbar-width: auto; scrollbar-color: auto; }
+      ::-webkit-scrollbar { width: 8px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: rgba(245, 168, 28, .45); border-radius: 99px; }
+      ::-webkit-scrollbar-thumb:hover { background: var(--destaque); }
+    }
+
+    /* ---------- Animações ---------- */
+    @keyframes chegar { from { opacity: 0; transform: scale(.7); } }
+    @keyframes flutuar { 50% { transform: translateY(-8px); } }
+    @keyframes da-direita { from { opacity: 0; transform: translateX(24px) scale(.96); } }
+    @keyframes da-esquerda { from { opacity: 0; transform: translateX(-24px) scale(.96); } }
+    @keyframes pendurar {
+      0% { opacity: 0; transform: translateY(-28px) rotate(-5deg); }
+      60% { opacity: 1; transform: translateY(4px) rotate(2deg); }
+      80% { transform: rotate(-1deg); }
+    }
+    @keyframes escrever { from { opacity: 0; transform: translateX(-8px); } }
+    .msg.nova.user { animation: da-direita .3s ease-out; }
+    .msg.nova.assistant { animation: da-esquerda .3s ease-out; }
+    .resumo-pedido { animation: pendurar .6s ease-out; transform-origin: top center; }
+    .resumo-pedido li { animation: escrever .35s ease-out; }
+    .botao { transition: transform .15s ease, filter .15s ease; }
+    .botao:not(:disabled):hover { transform: translateY(-2px); filter: brightness(1.1); }
+    .botao:not(:disabled):active { transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) {
+      .marca-grande, .msg.nova.user, .msg.nova.assistant, .resumo-pedido, .resumo-pedido li { animation: none; }
+      .botao { transition: none; }
+    }
+
   </style>
 </head>
 <body>
   {% csrf_token %}
   <main>
     <div class="topo">
-      <h2 id="titulo">Ponto Frio</h2>
+      <img class="marca" src="{% static 'chatbot/logo.png' %}" alt="Ponto Frio">
+      <h2 id="titulo">Faça seu pedido</h2>
       {% if conversa %}
         <form class="novo" method="post" action="{% url 'chatbot:nova_conversa' %}">
           {% csrf_token %}
@@ -227,7 +265,7 @@
           <div class="msg {{ m.papel }}">{{ m.conteudo }}</div>
         {% empty %}
           <div class="boas-vindas" id="boas-vindas">
-            <h2>Bem-vindo ao Ponto Frio!</h2>
+            <img class="marca-grande" src="{% static 'chatbot/logo.png' %}" alt="Bem-vindo ao Ponto Frio!">
             <p>O que você vai querer hoje?</p>
           </div>
         {% endfor %}
@@ -252,7 +290,7 @@
     {% else %}
       <div id="mensagens">
         <div class="boas-vindas">
-          <h2>Bem-vindo ao Ponto Frio!</h2>
+          <img class="marca-grande" src="{% static 'chatbot/logo.png' %}" alt="Bem-vindo ao Ponto Frio!">
           <p>Faça seu pedido pelo chat.</p>
           <form method="post" action="{% url 'chatbot:nova_conversa' %}">
             {% csrf_token %}
