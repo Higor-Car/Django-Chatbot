@@ -8,7 +8,7 @@ from .models import Conversa, Mensagem, Pedido
 from .ollama import OllamaError, extrair_pedido, gerar_fala
 from .pedido import (
     PedidoIncompleto, aplicar_estado, confirmar, descrever_rascunho,
-    formatar_reais, instrucao_conversa, obter_rascunho, resumo,pergunta_pronta
+    formatar_reais, instrucao_conversa, obter_rascunho, resumo,pergunta_pronta, pergunta_qual
 )
 
 TAMANHO_MAXIMO_MENSAGEM = 4000
@@ -84,7 +84,7 @@ def enviar_mensagem(request, conversa_id):
         dados = extrair_pedido(historico, descrever_rascunho(rascunho))
         aplicar_estado(rascunho, dados, falas_cliente)
         # Chamada 2: o modelo só ESCREVE a fala; o próximo passo quem decide é o código.
-        resposta = pergunta_pronta(rascunho)
+        resposta = pergunta_qual(rascunho,texto) or pergunta_pronta(rascunho)
     except OllamaError as erro:
         # As mensagens não são salvas: o usuário pode simplesmente reenviar a mesma mensagem.
         return JsonResponse({'erro': str(erro)}, status=503)

@@ -126,6 +126,16 @@ def _itens_validos(itens_sugeridos, falas_cliente=None):
         somados[produto] = min(somados.get(produto, 0) + quantidade, LIMITE_QUANTIDADE)
     return somados
 
+def opcoes(palavra):
+    produtos = Produto.objects.filter(disponivel=True)
+    return [p.nome for p in produtos if palavra in _normalizar(p.nome)]
+
+def pergunta_qual(pedido,texto):
+    pediu = 'espeto' in _normalizar(texto)
+    anotou = any('espeto' in _normalizar(i.nome) for i in pedido.itens.all())
+    if pediu and not anotou:
+        return f'Temos {", ".join(opcoes('espeto'))}. Qual vai ser?'
+    return ''
 
 # --- Trava contra dado inventado ----------------------------------------------
 # Um modelo pequeno às vezes "completa" o JSON com valores que o cliente nunca disse
