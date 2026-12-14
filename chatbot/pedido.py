@@ -226,12 +226,14 @@ def aplicar_estado(pedido, estado, falas_cliente=None):
         # a cada mensagem). Sem a chave 'itens', os itens não são mexidos.
         itens_sugeridos = estado.get('itens')
         if isinstance(itens_sugeridos, list):
-            pedido.itens.all().delete()
-            for produto, quantidade in _itens_validos(itens_sugeridos, falas_cliente).items():
-                ItemPedido.objects.create(
-                    pedido=pedido, produto=produto, nome=produto.nome,
-                    preco_unitario=produto.preco, quantidade=quantidade,
-                )
+            validos = _itens_validos(itens_sugeridos, falas_cliente)
+            if validos:
+                pedido.itens.all().delete()
+                for produto, quantidade in validos.items():
+                    ItemPedido.objects.create(
+                        pedido=pedido, produto=produto, nome=produto.nome,
+                        preco_unitario=produto.preco, quantidade=quantidade,
+                    )
 
 
 # --- O que falta, resumo e texto para o modelo ------------------------------

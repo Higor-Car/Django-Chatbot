@@ -143,7 +143,7 @@ class RegrasPedidoTests(TestCase):
         self.assertEqual([i.nome for i in self.pedido.itens.all()], ['B'])
 
         aplicar_estado(self.pedido, {'itens': []})
-        self.assertEqual(self.pedido.itens.count(), 0)
+        self.assertEqual(self.pedido.itens.count(), 1)
 
     def test_estado_sem_a_chave_itens_nao_mexe_nos_itens(self):
         produto = criar_produto()
