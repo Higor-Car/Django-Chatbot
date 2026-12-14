@@ -243,6 +243,20 @@ def faltando(pedido):
         falta.append('forma de pagamento')
     return falta
 
+PERGUNTAS_PRONTAS = {
+    'itens do pedido': 'O que você gostaria de pedir?',
+    'seu nome': 'Qual seu nome?',
+    'telefone': 'Qual seu número de telefone?',
+    'entrega ou retirada': 'Vai ser entrega ou retirada?',
+    'endereço': 'Qual é o endereço da entrega?',
+    'forma de pagamento': 'Qual a forma de pagamento?',
+}
+
+def pergunta_pronta(pedido):
+    falta = faltando(pedido)
+    if not falta:
+        return 'Quer mais alguma coisa? Se não, confira o resumo e aperte "Confirmar pedido".'
+    return PERGUNTAS_PRONTAS[falta[0]]
 
 def instrucao_conversa(pedido):
     """O que o atendente deve fazer AGORA, decidido pelo código a partir do que falta no pedido.

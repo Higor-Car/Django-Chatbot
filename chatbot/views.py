@@ -4,11 +4,11 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .models import Conversa, Mensagem
+from .models import Conversa, Mensagem, Pedido
 from .ollama import OllamaError, extrair_pedido, gerar_fala
 from .pedido import (
     PedidoIncompleto, aplicar_estado, confirmar, descrever_rascunho,
-    formatar_reais, instrucao_conversa, obter_rascunho, resumo,
+    formatar_reais, instrucao_conversa, obter_rascunho, resumo,pergunta_pronta
 )
 
 TAMANHO_MAXIMO_MENSAGEM = 4000
@@ -16,11 +16,14 @@ TAMANHO_MAXIMO_MENSAGEM = 4000
 
 def chat(request, conversa_id=None):
     conversa = get_object_or_404(Conversa, pk=conversa_id) if conversa_id else None
+    # Só LÊ o rascunho (não usa obter_rascunho): abrir a página não deve criar pedido no banco.
+    rascunho = conversa.pedidos.filter(status=Pedido.Status.RASCUNHO).first() if conversa else None
     return render(request, 'chatbot/chat.html', {
         'conversas': Conversa.objects.all(),
         'conversa': conversa,
         'mensagens': conversa.mensagens.all() if conversa else [],
         'modelo': settings.OLLAMA_MODEL,
+        'resumo_pedido': resumo(rascunho) if rascunho else None,
     })
 
 
@@ -81,7 +84,7 @@ def enviar_mensagem(request, conversa_id):
         dados = extrair_pedido(historico, descrever_rascunho(rascunho))
         aplicar_estado(rascunho, dados, falas_cliente)
         # Chamada 2: o modelo só ESCREVE a fala; o próximo passo quem decide é o código.
-        resposta = gerar_fala(historico, proximo_passo=instrucao_conversa(rascunho))
+        resposta = gerar_fala(historico, proximo_passo=instrucao_conversa(rascunho)) or pergunta_pronta(rascunho)
     except OllamaError as erro:
         # As mensagens não são salvas: o usuário pode simplesmente reenviar a mesma mensagem.
         return JsonResponse({'erro': str(erro)}, status=503)

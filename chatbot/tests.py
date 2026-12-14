@@ -130,11 +130,12 @@ class ClienteOllamaTests(TestCase):
         ))
 
     @mock.patch('chatbot.ollama.urllib.request.urlopen')
-    def test_gerar_fala_vazia_vira_erro(self, urlopen):
+    def test_gerar_fala_vazia_devolve_texto_vazio(self, urlopen):
         urlopen.return_value = resposta_em_texto('   ')
 
-        with self.assertRaisesMessage(OllamaError, 'resposta vazia'):
-            gerar_fala([{'role': 'user', 'content': 'Oi'}])
+        fala = gerar_fala([{'role': 'user', 'content': 'Oi'}])
+
+        self.assertEqual(fala,'')
 
     @mock.patch('chatbot.ollama.urllib.request.urlopen')
     def test_gerar_fala_tira_o_rotulo_interno_que_o_modelo_copiou(self, urlopen):
