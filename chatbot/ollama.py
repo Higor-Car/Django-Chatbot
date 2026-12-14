@@ -138,7 +138,7 @@ def gerar_fala(mensagens, rascunho_texto='', proximo_passo=''):
     }
     conteudo = (_chamar_ollama(payload) or '').strip()
     # O modelo às vezes copia o rótulo interno do prompt para a resposta; ele nunca deve chegar ao cliente.
-    conteudo = re.sub(r'\s*PR[ÓO]XIMO PASSO\s*:\s*', ' ', conteudo, flags=re.IGNORECASE).strip()
+    conteudo = re.sub(r'\s*PR[ÓO]XIMO PASSO\s*:?\s*', ' ', conteudo, flags=re.IGNORECASE).strip()
     if not conteudo:
         raise OllamaError('O modelo devolveu uma resposta vazia.')
     return conteudo
