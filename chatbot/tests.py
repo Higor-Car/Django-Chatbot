@@ -179,7 +179,7 @@ class ChatViewsTests(SimulaOllama, TestCase):
 
         self.assertEqual(resposta.status_code, 200)
         corpo = resposta.json()
-        esperada = 'O que você gostaria de pedir?'
+        esperada = 'ok O que você gostaria de pedir?'
         self.assertEqual((corpo['resposta'], corpo['titulo']), (esperada, 'Como você está?'))
         self.assertIn('pedido', corpo)
         historico = [{'role': 'user', 'content': 'Como você está?'}]
