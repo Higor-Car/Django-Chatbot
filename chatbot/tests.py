@@ -173,22 +173,20 @@ class ChatViewsTests(SimulaOllama, TestCase):
         self.assertRedirects(resposta, reverse('chatbot:conversa', args=[nova.pk]))
 
     def test_enviar_salva_mensagens_e_define_titulo(self):
-        extrair, falar = self.simular_ollama(fala='Tudo ótimo!')
+        extrair, _ = self.simular_ollama()
 
         resposta = self.client.post(self.url_enviar, {'mensagem': '  Como você está?  '})
 
         self.assertEqual(resposta.status_code, 200)
         corpo = resposta.json()
-        self.assertEqual((corpo['resposta'], corpo['titulo']), ('Tudo ótimo!', 'Como você está?'))
+        esperada = 'O que você gostaria de pedir?'
+        self.assertEqual((corpo['resposta'], corpo['titulo']), (esperada, 'Como você está?'))
         self.assertIn('pedido', corpo)
         historico = [{'role': 'user', 'content': 'Como você está?'}]
         extrair.assert_called_once_with(historico, 'PEDIDO ATUAL: vazio.')
-        falar.assert_called_once_with(
-            historico, proximo_passo=instrucao_conversa(self.conversa.pedidos.get()),
-        )
         self.assertEqual(
             list(self.conversa.mensagens.values_list('papel', 'conteudo')),
-            [('user', 'Como você está?'), ('assistant', 'Tudo ótimo!')],
+            [('user', 'Como você está?'), ('assistant', esperada)],
         )
 
     def test_envia_historico_anterior_como_contexto(self):
@@ -206,7 +204,6 @@ class ChatViewsTests(SimulaOllama, TestCase):
             {'role': 'user', 'content': 'Qual é meu nome?'},
         ]
         self.assertEqual(extrair.call_args.args[0], esperado)
-        self.assertEqual(falar.call_args.args[0], esperado)
         self.conversa.refresh_from_db()
         self.assertEqual(self.conversa.titulo, 'Apresentação')  # título só muda na 1ª mensagem
 

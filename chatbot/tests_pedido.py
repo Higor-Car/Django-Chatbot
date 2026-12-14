@@ -522,14 +522,6 @@ class ChatPedidoTests(SimulaOllama, TestCase):
         self.assertEqual(self.rascunho().itens.get().quantidade, 1)
         self.assertEqual(self.conversa.mensagens.count(), 2)  # só as da 1ª mensagem
 
-    def test_erro_na_fala_nao_salva_mensagens(self):
-        self.simular_ollama(erro_fala=OllamaError('demorou demais'))
-
-        resposta = self.client.post(self.url_enviar, {'mensagem': 'quero uma jantinha'})
-
-        self.assertEqual(resposta.status_code, 503)
-        self.assertFalse(Mensagem.objects.exists())
-
     def test_enviar_manda_o_rascunho_atual_para_a_extracao(self):
         self.simular_ollama(extracao={'itens': [{'produto': 'Jantinha', 'quantidade': 2}]})
         self.client.post(self.url_enviar, {'mensagem': 'quero 2 jantinhas'})
@@ -539,14 +531,14 @@ class ChatPedidoTests(SimulaOllama, TestCase):
 
         self.assertIn('2x Jantinha', extrair.call_args.args[1])
 
-    def test_fala_recebe_o_proximo_passo_decidido_pelo_codigo(self):
-        _, falar = self.simular_ollama(extracao={'itens': [{'produto': 'Jantinha', 'quantidade': 2}]})
+    def test_resposta_mostra_o_anotado_e_a_proxima_pergunta(self):
+        self.simular_ollama(extracao={'itens': [{'produto': 'Jantinha', 'quantidade': 2}]})
 
-        self.client.post(self.url_enviar, {'mensagem': 'quero 2 jantinhas'})
+        resposta = self.client.post(self.url_enviar, {'mensagem': 'quero 2 jantinhas'})
 
-        passo = falar.call_args.kwargs['proximo_passo']
-        self.assertIn('Já anotado: 2 Jantinha', passo)
-        self.assertIn('o nome do cliente', passo)  # o que falta primeiro depois dos itens
+        texto = resposta.json()['resposta']
+        self.assertIn('Já anotado: 2 Jantinha', texto)
+        self.assertIn('Qual seu nome?', texto)
 
     def test_confirmar_pedido_completo(self):
         self.pedir_jantinhas()
@@ -605,3 +597,42 @@ class ChatPedidoTests(SimulaOllama, TestCase):
 
     def test_confirmar_exige_post(self):
         self.assertEqual(self.client.get(self.url_confirmar).status_code, 405)
+
+
+class ChatPaginaPedidoTests(TestCase):
+    """A página do chat embute o resumo do rascunho e sabe para onde enviar a confirmação."""
+
+    def setUp(self):
+        self.conversa = Conversa.objects.create()
+        self.url = reverse('chatbot:conversa', args=[self.conversa.pk])
+
+    def rascunho_com_item(self, nome='Jantinha'):
+        rascunho = Pedido.objects.create(conversa=self.conversa)
+        ItemPedido.objects.create(pedido=rascunho, nome=nome, preco_unitario=Decimal('12.50'), quantidade=2)
+        return rascunho
+
+    def test_pagina_embute_resumo_do_rascunho(self):
+        self.rascunho_com_item()
+
+        resposta = self.client.get(self.url)
+
+        self.assertContains(resposta, 'id="dados-pedido"')
+        self.assertContains(resposta, 'Jantinha')
+        self.assertContains(resposta, 'R$ 25,00')
+
+    def test_nomes_com_html_vao_escapados_na_pagina(self):
+        self.rascunho_com_item(nome='<b>X</b>')
+
+        resposta = self.client.get(self.url)
+
+        self.assertNotContains(resposta, '<b>X</b>')  # json_script escapa o "<" como <
+
+    def test_pagina_aponta_para_a_url_de_confirmacao(self):
+        resposta = self.client.get(self.url)
+
+        self.assertContains(resposta, reverse('chatbot:confirmar_pedido', args=[self.conversa.pk]))
+
+    def test_abrir_a_pagina_nao_cria_pedido(self):
+        self.client.get(self.url)
+
+        self.assertEqual(self.conversa.pedidos.count(), 0)

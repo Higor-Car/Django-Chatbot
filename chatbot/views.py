@@ -84,7 +84,7 @@ def enviar_mensagem(request, conversa_id):
         dados = extrair_pedido(historico, descrever_rascunho(rascunho))
         aplicar_estado(rascunho, dados, falas_cliente)
         # Chamada 2: o modelo só ESCREVE a fala; o próximo passo quem decide é o código.
-        resposta = gerar_fala(historico, proximo_passo=instrucao_conversa(rascunho)) or pergunta_pronta(rascunho)
+        resposta = pergunta_pronta(rascunho)
     except OllamaError as erro:
         # As mensagens não são salvas: o usuário pode simplesmente reenviar a mesma mensagem.
         return JsonResponse({'erro': str(erro)}, status=503)
