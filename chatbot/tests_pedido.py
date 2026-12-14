@@ -537,7 +537,7 @@ class ChatPedidoTests(SimulaOllama, TestCase):
         resposta = self.client.post(self.url_enviar, {'mensagem': 'quero 2 jantinhas'})
 
         texto = resposta.json()['resposta']
-        self.assertIn('Já anotado: 2 Jantinha', texto)
+        self.assertNotIn('Já anotado', texto)
         self.assertIn('Qual seu nome?', texto)
 
     def test_confirmar_pedido_completo(self):

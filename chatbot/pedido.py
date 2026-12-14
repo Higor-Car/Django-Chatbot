@@ -254,12 +254,10 @@ PERGUNTAS_PRONTAS = {
 
 def pergunta_pronta(pedido):
     falta = faltando(pedido)
-    itens = [f'{i.quantidade} {i.nome}' for i in pedido.itens.all()]
-    anotado = f'Já anotado: {", ".join(itens)}. ' if itens else ''
 
     if not falta:
-        return anotado + 'Quer mais alguma coisa? Se não, confira o resumo e aperte "Confirmar pedido".'
-    return anotado + PERGUNTAS_PRONTAS[falta[0]]
+        return'Quer mais alguma coisa? Se não, confira o resumo e aperte "Confirmar pedido".'
+    return PERGUNTAS_PRONTAS[falta[0]]
 
 
 def instrucao_conversa(pedido):
