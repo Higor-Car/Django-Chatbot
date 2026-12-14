@@ -8,7 +8,7 @@ from .models import Conversa, Mensagem, Pedido
 from .ollama import OllamaError, extrair_pedido, gerar_fala
 from .pedido import (
     PedidoIncompleto, aplicar_estado, confirmar, descrever_rascunho,
-    formatar_reais, instrucao_conversa, obter_rascunho, resumo,pergunta_pronta, pergunta_qual
+    formatar_reais, instrucao_conversa, obter_rascunho, resumo,pergunta_pronta, pergunta_qual, eh_pergunta
 )
 
 TAMANHO_MAXIMO_MENSAGEM = 4000
@@ -85,7 +85,7 @@ def enviar_mensagem(request, conversa_id):
         aplicar_estado(rascunho, dados, falas_cliente)
         # Chamada 2: o modelo só ESCREVE a fala; o próximo passo quem decide é o código.
         resposta = pergunta_qual(rascunho,texto) or pergunta_pronta(rascunho)
-        if "?" in texto:
+        if eh_pergunta(texto) and not pergunta_qual(rascunho, texto):
             duvida = gerar_fala(historico,proximo_passo='Responda só à dúvida do cliente usando o cardápio. Não faça perguntas.')
             resposta = f'{duvida} {resposta}'
     except OllamaError as erro:

@@ -26,6 +26,10 @@ class PedidoIncompleto(Exception):
         self.faltando = list(faltando)
         super().__init__(', '.join(self.faltando))
 
+PALAVRAS_PERGUNTA = {'tem', 'qual', 'quanto', 'quais'}
+
+def eh_pergunta(texto):
+    return '?' in texto or any(p in PALAVRAS_PERGUNTA for p in _palavras(texto))
 
 def formatar_reais(valor):
     """Decimal('1234.5') -> 'R$ 1.234,50'."""
